@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Password Auditor v2 - Pro</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>🔐 PASSWORD AUDITOR v2</h1>
+    <p>Pro pentest-style checker for your own test passwords</p>
+    <span class="badge">BULK + WORDLIST + CRACK-TIME + HASH CRACKER</span>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" id="tab1Btn" onclick="showTab(1)">Single Audit</button>
+    <button class="tab" id="tab2Btn" onclick="showTab(2)">Bulk Audit</button>
+    <button class="tab" id="tab3Btn" onclick="showTab(3)">Wordlist Check</button>
+    <button class="tab" id="tab4Btn" onclick="showTab(4)">Hash Cracker</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div id="tab1" class="card">
+    <h2>Single Password Audit</h2>
+    <label>Enter a test password</label>
+    <div class="input-row">
+      <input type="password" id="passwordInput" placeholder="Try e.g. Password123">
+      <button id="toggleBtn" onclick="toggleShow()">👁️</button>
+    </div>
+    <div class="meter-bg"><div id="meter" class="meter"></div></div>
+    <div class="score-row">
+      <span id="scoreText">Score: -- / 100</span>
+      <span id="entropyText">Entropy: -- bits</span>
+    </div>
+    <h2 id="verdict">Enter a password to audit</h2>
+    <div id="issues"></div>
+    <div class="details">
+      <div><span>Length:</span> <b id="length">-</b></div>
+      <div><span>Lowercase:</span> <b id="hasLower">-</b></div>
+      <div><span>Uppercase:</span> <b id="hasUpper">-</b></div>
+      <div><span>Numbers:</span> <b id="hasDigit">-</b></div>
+      <div><span>Symbols:</span> <b id="hasSymbol">-</b></div>
+    </div>
+    <div class="crack-box">
+      ⏱️ Estimated crack time (10 billion guesses/sec - fast GPU):<br>
+      <b id="crackTime">--</b><br>
+      <small id="crackExplain" style="color:#94a3b8">Type a password to see estimate</small>
+    </div>
+    <p class="note">For educational use only. Audit only passwords you own / created for testing.</p>
+  </div>
+
+  <!-- TAB 2 -->
+  <div id="tab2" class="card hidden">
+    <h2>Bulk Audit - Pentest Report Mode</h2>
+    <label>Paste test passwords - one per line (max 50)</label>
+    <textarea id="bulkInput" placeholder="admin123&#10;Password2024!&#10;qwerty&#10;CorrectHorseBatteryStaple!"></textarea>
+    <button class="btn btn-secondary" onclick="bulkAudit()">AUDIT ALL → GENERATE REPORT</button>
+    <button class="btn" onclick="exportPDF()" style="margin-top:8px;">📄 DOWNLOAD PDF REPORT</button>
+    <div id="bulkSummary" style="margin-top:14px; font-size:14px; color:#cbd5e1;"></div>
+    <div id="bulkResults"></div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div id="tab3" class="card hidden">
+    <h2>Wordlist Checker - Is it in rockyou.txt?</h2>
+    <p style="color:#94a3b8; font-size:14px; margin-top:0;">Upload a wordlist file (.txt). It stays 100% in your browser - nothing is sent online. Built-in Top 500 list is already active.</p>
+    <label>1. Upload wordlist (optional)</label>
+    <div class="file-row">
+      <input type="file" id="wordlistFile" accept=".txt" style="padding:10px;">
+      <small id="wordlistStatus">✅ Built-in Top 500 list is active. Upload rockyou.txt for full check.</small>
+    </div>
+    <label style="display:block; margin-top:14px;">2. Password to check</label>
+    <input type="text" id="wordlistCheckInput" placeholder="e.g. dragon123" style="margin-top:8px;">
+    <button class="btn" onclick="checkWordlist()">CHECK WORDLIST</button>
+    <div id="wordlistResult" style="margin-top:14px;"></div>
+  </div>
+
+  <!-- TAB 4 - HASH CRACKER -->
+  <div id="tab4" class="card hidden">
+    <h2>Hash Identifier + Cracker Demo</h2>
+    <p style="color:#94a3b8; font-size:14px; margin-top:0;">Paste a hash from a CTF / TryHackMe lab. It will identify the type and try to crack it with the built-in list. Only use hashes you are allowed to
+            <label>Paste hash here</label>
+    <input type="text" id="hashInput" placeholder="e.g. 5f4dcc3b5aa765d61d8327deb882cf99" style="margin-top:8px;">
+    <button class="btn btn-secondary" onclick="identifyAndCrack()">IDENTIFY + TRY CRACK</button>
+    <div id="hashResult" style="margin-top:14px;"></div>
+    <div style="background:#0f172a; padding:12px; border-radius:10px; margin-top:12px; font-size:13px; color:#94a3b8;">
+      <b style="color:white;">Try these test hashes - copy one and paste above:</b><br><br>
+      <b>MD5 - password:</b><br>
+      <code style="color:#4ade80; word-break:break-all;">5f4dcc3b5aa765d61d8327deb882cf99</code><br><br>
+      <b>MD5 - 123456:</b><br>
+      <code style="color:#4ade80; word-break:break-all;">e10adc3949ba59abbe56e057f20f883e</code><br><br>
+      <b>bcrypt - will NOT crack (too strong):</b><br>
+      <code style="color:#f97316; word-break:break-all;">$2b$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy</code>
+    </div>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>
